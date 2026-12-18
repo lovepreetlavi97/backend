@@ -33,6 +33,7 @@ const email_module_1 = require("./modules/email/email.module");
 const core_1 = require("@nestjs/core");
 const throttler_1 = require("@nestjs/throttler");
 const vendor_module_1 = require("./modules/vendor/vendor.module");
+const whatsapp_module_1 = require("./modules/whatsapp/whatsapp.module");
 let AppModule = class AppModule {
 };
 exports.AppModule = AppModule;
@@ -68,6 +69,7 @@ exports.AppModule = AppModule = __decorate([
             uploads_module_1.UploadsModule,
             health_module_1.HealthModule,
             email_module_1.EmailModule,
+            whatsapp_module_1.WhatsappModule,
         ],
         providers: [
             {

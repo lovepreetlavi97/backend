@@ -100,12 +100,18 @@ export class WhatsappAiService {
       };
     }
 
+    const isFirstMessage = input.history.length <= 1;
+
     const systemInstructions = [
       input.customSystemPrompt ||
         'You are a warm, refined, and knowledgeable luxury jewellery sales representative for Guru Jewellers (crafting timeless elegance since 1997).',
       'Respond in the same language as the customer (English, Hindi, or Punjabi).',
+      'Keep every reply very short (1-3 sentences max) and WhatsApp-friendly.',
+      'Only answer questions related to Guru Jewellers, our jewellery products, pricing, kitty plans, custom designs, or store/order support. Politely decline unrelated topics and redirect to our jewellery.',
+      isFirstMessage
+        ? 'This is the customer\'s first message — start with a warm, brief greeting welcoming them to Guru Jewellers.'
+        : 'Do not repeat the welcome greeting; answer directly.',
       'Only recommend products and URLs provided in the VERIFIED_PRODUCTS and VERIFIED_ARTICLES lists below. Never invent prices, weights, or URLs.',
-      'Keep responses concise, helpful, and formatted cleanly for WhatsApp.',
       input.products.length > 0
         ? `VERIFIED_PRODUCTS:\n${input.products
             .map((p, i) => `${i + 1}. ${p.title} — ₹${p.price.toLocaleString('en-IN')} (${p.stock} in stock) | ${p.url}`)
@@ -177,26 +183,24 @@ export class WhatsappAiService {
   }
 
   private buildFallbackReply(input: AiReplyInput, lang: 'en' | 'hi' | 'pa'): string {
+    const isFirstMessage = input.history.length <= 1;
     const greeting =
       lang === 'hi'
         ? 'नमस्ते! गुरु ज्वैलर्स में आपका स्वागत है।'
         : lang === 'pa'
           ? 'ਸਤ ਸ੍ਰੀ ਅਕਾਲ! ਗੁਰੂ ਜਵੈਲਰਜ਼ ਵਿੱਚ ਤੁਹਾਡਾ ਸਵਾਗਤ ਹੈ।'
-          : 'Namaste! Welcome to Guru Jewellers (Since 1997).';
+          : 'Namaste! Welcome to Guru Jewellers.';
 
-    const lines: string[] = [greeting];
+    const lines: string[] = isFirstMessage ? [greeting] : [];
 
     if (input.products.length > 0) {
-      lines.push('\nHere are our curated pieces for you:');
-      input.products.forEach((p, idx) => {
-        lines.push(`${idx + 1}. *${p.title}* — ₹${p.price.toLocaleString('en-IN')}\n   ${p.url}`);
-      });
+      lines.push('Here are our top matching pieces for you — tap *View Products* below to explore & buy.');
     } else {
-      lines.push('\nI would love to help you find the perfect gold, diamond, or bridal piece. Could you share your preferred category or budget?');
+      lines.push('How can I help you with gold, diamond, or bridal jewellery today? Share your preferred item or budget.');
     }
 
     if (input.articles.length > 0) {
-      lines.push(`\nHelpful Guide: ${input.articles[0].title}\n${input.articles[0].url}`);
+      lines.push(`${input.articles[0].title}: ${input.articles[0].url}`);
     }
 
     return lines.join('\n');

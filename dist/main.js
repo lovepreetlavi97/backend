@@ -13,7 +13,7 @@ const express = require("express");
 const path = require("path");
 const env_config_1 = require("./config/env.config");
 async function bootstrap() {
-    const app = await core_1.NestFactory.create(app_module_1.AppModule);
+    const app = await core_1.NestFactory.create(app_module_1.AppModule, { rawBody: true });
     const config = (0, env_config_1.getEnvConfig)();
     app.setGlobalPrefix('api/v1');
     app.use((0, helmet_1.default)({

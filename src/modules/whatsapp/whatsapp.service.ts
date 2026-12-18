@@ -104,7 +104,14 @@ export class WhatsappService {
   async handleIncomingMessage(msg: any, customerName?: string) {
     const waMessageId: string | undefined = msg?.id;
     const phone: string | undefined = msg?.from;
-    const text: string = msg?.text?.body || msg?.button?.text || '';
+    const interactiveReplyId: string | undefined =
+      msg?.interactive?.list_reply?.id || msg?.interactive?.button_reply?.id;
+    const text: string =
+      msg?.text?.body ||
+      msg?.button?.text ||
+      msg?.interactive?.list_reply?.title ||
+      msg?.interactive?.button_reply?.title ||
+      '';
 
     if (!phone || !text.trim()) return;
 
@@ -231,8 +238,68 @@ export class WhatsappService {
       },
     });
 
-    // Send outbound WhatsApp message
-    const sendResult = await this.cloud.sendTextMessage(phone, aiResult.replyText);
+    // Handle interactive product selection from WhatsApp List
+    if (interactiveReplyId?.startsWith('product:')) {
+      const productId = interactiveReplyId.replace('product:', '');
+      const product = await this.catalog.getProductById(productId);
+      if (product) {
+        const priceLine = `Price: ₹${product.price.toLocaleString('en-IN')}${
+          product.mrp > product.price ? ` (MRP ₹${product.mrp.toLocaleString('en-IN')})` : ''
+        }`;
+        const cardBody = [
+          `*${product.title}*`,
+          priceLine,
+          product.material ? `Material: ${product.material}` : null,
+          product.category ? `Category: ${product.category}` : null,
+          `Availability: ${product.stock > 0 ? `${product.stock} in stock` : 'Made to order'}`,
+        ]
+          .filter(Boolean)
+          .join('\n');
+
+        const cardResult = await this.cloud.sendInteractiveCtaUrl(phone, {
+          imageUrl: product.imageUrl,
+          bodyText: cardBody,
+          footerText: 'Guru Jewellers • BIS Hallmarked',
+          displayText: 'Buy Now',
+          url: product.url,
+        });
+
+        await this.prisma.whatsappMessage.create({
+          data: {
+            conversationId: conversation.id,
+            waMessageId: cardResult.waMessageId || null,
+            direction: 'OUTBOUND',
+            senderType: 'AI',
+            text: `${cardBody}\nBuy Now: ${product.url}`,
+            status: cardResult.success ? 'SENT' : 'FAILED',
+            errorMessage: cardResult.error || null,
+            recommendedProductIds: [product.id],
+          },
+        });
+        return;
+      }
+    }
+
+    // Send outbound WhatsApp message (Interactive List when products are matched)
+    const sendResult =
+      products.length > 0 && !aiResult.needsHandover
+        ? await this.cloud.sendInteractiveList(phone, {
+            headerText: 'Guru Jewellers Collection',
+            bodyText: aiResult.replyText,
+            footerText: 'Tap a product below to view & buy',
+            buttonText: 'View Products',
+            sections: [
+              {
+                title: 'Recommended Jewellery',
+                rows: products.map((p) => ({
+                  id: `product:${p.id}`,
+                  title: p.title,
+                  description: `₹${p.price.toLocaleString('en-IN')}${p.material ? ` • ${p.material}` : ''} • ${p.stock} in stock`,
+                })),
+              },
+            ],
+          })
+        : await this.cloud.sendTextMessage(phone, aiResult.replyText);
 
     await this.prisma.whatsappMessage.create({
       data: {

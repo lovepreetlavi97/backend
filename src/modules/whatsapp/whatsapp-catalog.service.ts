@@ -75,21 +75,35 @@ export class WhatsappCatalogService {
       },
     });
 
-    return products.map((p: any) => {
-      const firstImage = Array.isArray(p.images) && p.images.length > 0 ? p.images[0] : undefined;
-      return {
-        id: p.id,
-        title: p.title,
-        slug: p.slug,
-        price: Number(p.discountedPrice || p.actualPrice || 0),
-        mrp: Number(p.actualPrice || p.discountedPrice || 0),
-        stock: Number(p.stockQuantity || 0),
-        material: p.metal?.name,
-        category: p.category?.name,
-        imageUrl: typeof firstImage === 'string' ? firstImage : firstImage?.url,
-        url: `${cfg.websiteUrl}/product/${p.slug}`,
-      };
+    return products.map((p: any) => this.mapProduct(p, cfg.websiteUrl));
+  }
+
+  async getProductById(id: string): Promise<RecommendedProduct | null> {
+    const cfg = getEnvConfig();
+    const p = await this.prisma.product.findFirst({
+      where: { id, isPublished: true, isDeleted: false },
+      include: {
+        category: { select: { name: true } },
+        metal: { select: { name: true } },
+      },
     });
+    return p ? this.mapProduct(p, cfg.websiteUrl) : null;
+  }
+
+  private mapProduct(p: any, websiteUrl: string): RecommendedProduct {
+    const firstImage = Array.isArray(p.images) && p.images.length > 0 ? p.images[0] : undefined;
+    return {
+      id: p.id,
+      title: p.title,
+      slug: p.slug,
+      price: Number(p.discountedPrice || p.actualPrice || 0),
+      mrp: Number(p.actualPrice || p.discountedPrice || 0),
+      stock: Number(p.stockQuantity || 0),
+      material: p.metal?.name,
+      category: p.category?.name,
+      imageUrl: typeof firstImage === 'string' ? firstImage : firstImage?.url,
+      url: `${websiteUrl}/product/${p.slug}`,
+    };
   }
 
   searchWebsiteArticles(query: string): RecommendedArticle[] {

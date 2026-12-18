@@ -56,6 +56,115 @@ export class WhatsappCloudService {
   }
 
   async sendTextMessage(to: string, text: string, retries = 2): Promise<WhatsAppSendResult> {
+    return this.sendPayload(
+      {
+        messaging_product: 'whatsapp',
+        recipient_type: 'individual',
+        to,
+        type: 'text',
+        text: { preview_url: true, body: text },
+      },
+      to,
+      retries,
+    );
+  }
+
+  async sendInteractiveList(
+    to: string,
+    params: {
+      headerText?: string;
+      bodyText: string;
+      footerText?: string;
+      buttonText: string;
+      sections: Array<{
+        title: string;
+        rows: Array<{ id: string; title: string; description?: string }>;
+      }>;
+    },
+    retries = 2,
+  ): Promise<WhatsAppSendResult> {
+    const interactive: Record<string, any> = {
+      type: 'list',
+      body: { text: params.bodyText.slice(0, 1024) },
+      action: {
+        button: params.buttonText.slice(0, 20),
+        sections: params.sections.map((sec) => ({
+          title: sec.title.slice(0, 24),
+          rows: sec.rows.slice(0, 10).map((row) => ({
+            id: row.id,
+            title: row.title.slice(0, 24),
+            ...(row.description ? { description: row.description.slice(0, 72) } : {}),
+          })),
+        })),
+      },
+    };
+    if (params.headerText) {
+      interactive.header = { type: 'text', text: params.headerText.slice(0, 60) };
+    }
+    if (params.footerText) {
+      interactive.footer = { text: params.footerText.slice(0, 60) };
+    }
+
+    return this.sendPayload(
+      {
+        messaging_product: 'whatsapp',
+        recipient_type: 'individual',
+        to,
+        type: 'interactive',
+        interactive,
+      },
+      to,
+      retries,
+    );
+  }
+
+  async sendInteractiveCtaUrl(
+    to: string,
+    params: {
+      imageUrl?: string;
+      bodyText: string;
+      footerText?: string;
+      displayText: string;
+      url: string;
+    },
+    retries = 2,
+  ): Promise<WhatsAppSendResult> {
+    const interactive: Record<string, any> = {
+      type: 'cta_url',
+      body: { text: params.bodyText.slice(0, 1024) },
+      action: {
+        name: 'cta_url',
+        parameters: {
+          display_text: params.displayText.slice(0, 20),
+          url: params.url,
+        },
+      },
+    };
+    if (params.imageUrl) {
+      interactive.header = { type: 'image', image: { link: params.imageUrl } };
+    }
+    if (params.footerText) {
+      interactive.footer = { text: params.footerText.slice(0, 60) };
+    }
+
+    return this.sendPayload(
+      {
+        messaging_product: 'whatsapp',
+        recipient_type: 'individual',
+        to,
+        type: 'interactive',
+        interactive,
+      },
+      to,
+      retries,
+    );
+  }
+
+  private async sendPayload(
+    payload: Record<string, any>,
+    to: string,
+    retries = 2,
+  ): Promise<WhatsAppSendResult> {
     const cfg = getEnvConfig();
     if (!cfg.whatsappPhoneNumberId || !cfg.whatsappAccessToken) {
       this.logger.warn(`WhatsApp credentials not configured (${cfg.whatsappEnv}); skipping live send to ${to}`);
@@ -66,13 +175,6 @@ export class WhatsappCloudService {
     }
 
     const url = `https://graph.facebook.com/${cfg.whatsappApiVersion}/${cfg.whatsappPhoneNumberId}/messages`;
-    const payload = {
-      messaging_product: 'whatsapp',
-      recipient_type: 'individual',
-      to,
-      type: 'text',
-      text: { preview_url: true, body: text },
-    };
 
     let lastError = 'Unknown error';
     for (let attempt = 0; attempt <= retries; attempt++) {

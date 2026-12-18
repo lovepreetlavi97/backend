@@ -73,6 +73,8 @@ describe('WhatsappService End-to-End Flow', () => {
 
     cloudMock = {
       sendTextMessage: vi.fn().mockResolvedValue({ success: true, waMessageId: 'wamid.out.1' }),
+      sendInteractiveList: vi.fn().mockResolvedValue({ success: true, waMessageId: 'wamid.out.1' }),
+      sendInteractiveCtaUrl: vi.fn().mockResolvedValue({ success: true, waMessageId: 'wamid.out.2' }),
     };
 
     catalogMock = {
@@ -125,9 +127,12 @@ describe('WhatsappService End-to-End Flow', () => {
     expect(catalogMock.searchProducts).toHaveBeenCalledWith(
       expect.objectContaining({ budgetMax: 50000, material: 'Gold', limit: 3 }),
     );
-    expect(cloudMock.sendTextMessage).toHaveBeenCalledWith(
+    expect(cloudMock.sendInteractiveList).toHaveBeenCalledWith(
       '919876543210',
-      expect.stringContaining('22K Gold Solitaire Ring'),
+      expect.objectContaining({
+        buttonText: 'View Products',
+        sections: expect.any(Array),
+      }),
     );
     expect(prismaMock.whatsappMessage.create).toHaveBeenCalledTimes(2);
   });
