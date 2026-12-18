@@ -12,7 +12,7 @@ import * as path from 'path';
 import { getEnvConfig } from './config/env.config';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
+  const app = await NestFactory.create(AppModule, { rawBody: true });
   const config = getEnvConfig();
 
   app.setGlobalPrefix('api/v1');

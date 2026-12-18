@@ -26,6 +26,7 @@ import { APP_GUARD } from '@nestjs/core';
 import { ThrottlerModule, ThrottlerGuard } from '@nestjs/throttler';
 
 import { VendorModule } from './modules/vendor/vendor.module';
+import { WhatsappModule } from './modules/whatsapp/whatsapp.module';
 
 @Module({
   imports: [
@@ -58,6 +59,7 @@ import { VendorModule } from './modules/vendor/vendor.module';
     UploadsModule,
     HealthModule,
     EmailModule,
+    WhatsappModule,
   ],
   providers: [
     {

@@ -11,6 +11,15 @@ export interface AppEnvConfig {
   awsBucket: string;
   awsRegion: string;
   allowedOrigins: string[];
+  websiteUrl: string;
+  openaiApiKey: string;
+  openaiModel: string;
+  whatsappEnv: 'test' | 'production';
+  whatsappApiVersion: string;
+  whatsappPhoneNumberId: string;
+  whatsappAccessToken: string;
+  whatsappVerifyToken: string;
+  whatsappAppSecret: string;
 }
 
 export const getEnvConfig = (): AppEnvConfig => {
@@ -37,6 +46,27 @@ export const getEnvConfig = (): AppEnvConfig => {
     awsBucket: process.env.AWS_S3_BUCKET || 'xpernex-storage',
     awsRegion: process.env.AWS_REGION || 'us-east-1',
     allowedOrigins,
+    websiteUrl: (process.env.WEBSITE_URL || 'https://gurujewellers.in').replace(/\/+$/, ''),
+    openaiApiKey: process.env.OPENAI_API_KEY || '',
+    openaiModel: process.env.OPENAI_MODEL || 'gpt-4o-mini',
+    whatsappEnv: process.env.WHATSAPP_ENV === 'production' ? 'production' : 'test',
+    whatsappApiVersion: process.env.WHATSAPP_API_VERSION || 'v21.0',
+    whatsappPhoneNumberId:
+      process.env.WHATSAPP_ENV === 'production'
+        ? process.env.WHATSAPP_PROD_PHONE_NUMBER_ID || ''
+        : process.env.WHATSAPP_TEST_PHONE_NUMBER_ID || process.env.WHATSAPP_PHONE_NUMBER_ID || '',
+    whatsappAccessToken:
+      process.env.WHATSAPP_ENV === 'production'
+        ? process.env.WHATSAPP_PROD_ACCESS_TOKEN || ''
+        : process.env.WHATSAPP_TEST_ACCESS_TOKEN || process.env.WHATSAPP_ACCESS_TOKEN || '',
+    whatsappVerifyToken:
+      process.env.WHATSAPP_ENV === 'production'
+        ? process.env.WHATSAPP_PROD_VERIFY_TOKEN || ''
+        : process.env.WHATSAPP_TEST_VERIFY_TOKEN || process.env.WHATSAPP_VERIFY_TOKEN || 'guru_jewellers_verify_token',
+    whatsappAppSecret:
+      process.env.WHATSAPP_ENV === 'production'
+        ? process.env.WHATSAPP_PROD_APP_SECRET || ''
+        : process.env.WHATSAPP_TEST_APP_SECRET || process.env.WHATSAPP_APP_SECRET || '',
   };
 };
 
