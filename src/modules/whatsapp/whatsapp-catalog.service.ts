@@ -40,15 +40,16 @@ export class WhatsappCatalogService {
       .filter((t) => t.length > 2 && !['for', 'the', 'and', 'with', 'under', 'above', 'gold', 'show', 'want', 'need'].includes(t));
 
     const where: any = {
-      isActive: true,
-      stock: { gt: 0 },
+      isPublished: true,
+      isDeleted: false,
+      stockQuantity: { gt: 0 },
     };
 
     if (params.budgetMax) {
-      where.sellingPrice = { ...(where.sellingPrice || {}), lte: params.budgetMax };
+      where.discountedPrice = { ...(where.discountedPrice || {}), lte: params.budgetMax };
     }
     if (params.budgetMin) {
-      where.sellingPrice = { ...(where.sellingPrice || {}), gte: params.budgetMin };
+      where.discountedPrice = { ...(where.discountedPrice || {}), gte: params.budgetMin };
     }
     if (params.material) {
       where.metal = {
@@ -60,7 +61,7 @@ export class WhatsappCatalogService {
         { title: { contains: term, mode: 'insensitive' } },
         { description: { contains: term, mode: 'insensitive' } },
         { category: { name: { contains: term, mode: 'insensitive' } } },
-        { subCategory: { name: { contains: term, mode: 'insensitive' } } },
+        { subcategory: { name: { contains: term, mode: 'insensitive' } } },
       ]);
     }
 
@@ -80,9 +81,9 @@ export class WhatsappCatalogService {
         id: p.id,
         title: p.title,
         slug: p.slug,
-        price: Number(p.sellingPrice || p.mrp || 0),
-        mrp: Number(p.mrp || p.sellingPrice || 0),
-        stock: Number(p.stock || 0),
+        price: Number(p.discountedPrice || p.actualPrice || 0),
+        mrp: Number(p.actualPrice || p.discountedPrice || 0),
+        stock: Number(p.stockQuantity || 0),
         material: p.metal?.name,
         category: p.category?.name,
         imageUrl: typeof firstImage === 'string' ? firstImage : firstImage?.url,
