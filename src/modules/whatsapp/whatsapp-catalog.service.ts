@@ -37,13 +37,40 @@ export class WhatsappCatalogService {
     const terms = (params.query || '')
       .toLowerCase()
       .split(/\s+/)
-      .filter((t) => t.length > 2 && !['for', 'the', 'and', 'with', 'under', 'above', 'gold', 'show', 'want', 'need', 'designs', 'design', 'desings', 'send', 'hello'].includes(t))
+      .filter(
+        (t) =>
+          t.length > 2 &&
+          ![
+            'for',
+            'the',
+            'and',
+            'with',
+            'under',
+            'above',
+            'gold',
+            'show',
+            'want',
+            'need',
+            'designs',
+            'design',
+            'desings',
+            'send',
+            'hello',
+            'give',
+            'all',
+            'product',
+            'products',
+            'item',
+            'items',
+            'jewellery',
+            'jewelry',
+          ].includes(t),
+      )
       .map((t) => (t.endsWith('s') && t.length > 4 ? t.slice(0, -1) : t));
 
     const where: any = {
       isPublished: true,
       isDeleted: false,
-      stockQuantity: { gt: 0 },
     };
 
     if (params.budgetMax) {
