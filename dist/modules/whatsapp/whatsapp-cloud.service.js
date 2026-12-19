@@ -158,8 +158,10 @@ let WhatsappCloudService = WhatsappCloudService_1 = class WhatsappCloudService {
             return null;
         try {
             const upstream = await fetch(imageUrl);
-            if (!upstream.ok)
+            if (!upstream.ok) {
+                this.logger.warn(`uploadImageMedia: fetch ${imageUrl} returned HTTP ${upstream.status}`);
                 return null;
+            }
             const arrayBuf = await upstream.arrayBuffer();
             const sharp = require('sharp');
             const jpegBuffer = await sharp(Buffer.from(arrayBuf))

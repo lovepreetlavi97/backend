@@ -215,7 +215,10 @@ export class WhatsappCloudService {
     if (!cfg.whatsappPhoneNumberId || !cfg.whatsappAccessToken) return null;
     try {
       const upstream = await fetch(imageUrl);
-      if (!upstream.ok) return null;
+      if (!upstream.ok) {
+        this.logger.warn(`uploadImageMedia: fetch ${imageUrl} returned HTTP ${upstream.status}`);
+        return null;
+      }
       const arrayBuf = await upstream.arrayBuffer();
       const sharp = require('sharp');
       const jpegBuffer: Buffer = await sharp(Buffer.from(arrayBuf))
