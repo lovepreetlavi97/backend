@@ -137,7 +137,7 @@ let WhatsappCloudService = WhatsappCloudService_1 = class WhatsappCloudService {
                         type: 'cta_url',
                         header: {
                             type: 'image',
-                            image: { link: card.imageUrl },
+                            image: card.imageId ? { id: card.imageId } : { link: card.imageUrl },
                         },
                         body: { text: card.bodyText.slice(0, 160) },
                         action: {

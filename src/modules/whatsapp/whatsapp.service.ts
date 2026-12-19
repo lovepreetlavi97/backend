@@ -287,32 +287,62 @@ export class WhatsappService {
       }
     }
 
-    // Send outbound WhatsApp message: short AI intro + individual Product Image Cards with Buy Now CTA
+    // Send outbound WhatsApp message: try horizontal swipeable Carousel first, fall back to individual Product Image Cards
     let sendResult;
     if (products.length > 0 && !aiResult.needsHandover) {
-      sendResult = await this.cloud.sendTextMessage(phone, aiResult.replyText);
-      for (const p of products.slice(0, 3)) {
-        const cardPayload = {
-          bodyText: [
-            `*${p.title.trim()}*`,
-            `Price: ₹${p.price.toLocaleString('en-IN')}`,
-            p.material ? `Material: ${p.material}` : null,
-            `Stock: ${p.stock > 0 ? `${p.stock} in stock` : 'Made to order'}`,
-          ]
-            .filter(Boolean)
-            .join('\n'),
-          footerText: 'Guru Jewellers • BIS Hallmarked',
-          displayText: 'Buy Now',
-          url: p.url,
-        };
-        const imageId = p.imageUrl ? await this.cloud.uploadImageMedia(p.imageUrl) : null;
-        const cardRes = await this.cloud.sendInteractiveCtaUrl(phone, {
-          ...(imageId ? { imageId } : { imageUrl: p.imageUrl }),
-          ...cardPayload,
+      const topProducts = products.slice(0, 3);
+      const uploadedMedia = await Promise.all(
+        topProducts.map(async (p) => ({
+          product: p,
+          imageId: p.imageUrl ? await this.cloud.uploadImageMedia(p.imageUrl) : null,
+        })),
+      );
+
+      const carouselCards = uploadedMedia.filter((item) => Boolean(item.imageId));
+      let carouselSent = false;
+      if (carouselCards.length >= 2) {
+        sendResult = await this.cloud.sendInteractiveCarousel(phone, {
+          bodyText: aiResult.replyText,
+          cards: carouselCards.map(({ product: p, imageId }) => ({
+            imageId: imageId!,
+            bodyText: [
+              `*${p.title.trim()}*`,
+              `Price: ₹${p.price.toLocaleString('en-IN')}`,
+              `${p.material ? `${p.material} • ` : ''}${p.stock > 0 ? `${p.stock} in stock` : 'Made to order'}`,
+            ].join('\n'),
+            displayText: 'Buy Now',
+            url: p.url,
+          })),
         });
-        if (!cardRes.success && p.imageUrl) {
-          this.logger.warn(`Product card with image failed (${cardRes.error}); retrying without image`);
-          await this.cloud.sendInteractiveCtaUrl(phone, cardPayload);
+        carouselSent = sendResult.success;
+        if (!carouselSent) {
+          this.logger.warn(`Carousel failed (${sendResult.error}); falling back to individual cards`);
+        }
+      }
+
+      if (!carouselSent) {
+        sendResult = await this.cloud.sendTextMessage(phone, aiResult.replyText);
+        for (const { product: p, imageId } of uploadedMedia) {
+          const cardPayload = {
+            bodyText: [
+              `*${p.title.trim()}*`,
+              `Price: ₹${p.price.toLocaleString('en-IN')}`,
+              p.material ? `Material: ${p.material}` : null,
+              `Stock: ${p.stock > 0 ? `${p.stock} in stock` : 'Made to order'}`,
+            ]
+              .filter(Boolean)
+              .join('\n'),
+            footerText: 'Guru Jewellers • BIS Hallmarked',
+            displayText: 'Buy Now',
+            url: p.url,
+          };
+          const cardRes = await this.cloud.sendInteractiveCtaUrl(phone, {
+            ...(imageId ? { imageId } : {}),
+            ...cardPayload,
+          });
+          if (!cardRes.success && imageId) {
+            await this.cloud.sendInteractiveCtaUrl(phone, cardPayload);
+          }
         }
       }
     } else {

@@ -168,7 +168,8 @@ export class WhatsappCloudService {
     params: {
       bodyText: string;
       cards: Array<{
-        imageUrl: string;
+        imageId?: string;
+        imageUrl?: string;
         bodyText: string;
         displayText: string;
         url: string;
@@ -191,7 +192,7 @@ export class WhatsappCloudService {
               type: 'cta_url',
               header: {
                 type: 'image',
-                image: { link: card.imageUrl },
+                image: card.imageId ? { id: card.imageId } : { link: card.imageUrl },
               },
               body: { text: card.bodyText.slice(0, 160) },
               action: {

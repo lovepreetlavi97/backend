@@ -42,7 +42,8 @@ export declare class WhatsappCloudService {
     sendInteractiveCarousel(to: string, params: {
         bodyText: string;
         cards: Array<{
-            imageUrl: string;
+            imageId?: string;
+            imageUrl?: string;
             bodyText: string;
             displayText: string;
             url: string;
