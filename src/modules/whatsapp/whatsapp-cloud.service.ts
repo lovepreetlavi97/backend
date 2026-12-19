@@ -160,6 +160,53 @@ export class WhatsappCloudService {
     );
   }
 
+  async sendInteractiveCarousel(
+    to: string,
+    params: {
+      bodyText: string;
+      cards: Array<{
+        imageUrl: string;
+        bodyText: string;
+        displayText: string;
+        url: string;
+      }>;
+    },
+    retries = 2,
+  ): Promise<WhatsAppSendResult> {
+    return this.sendPayload(
+      {
+        messaging_product: 'whatsapp',
+        recipient_type: 'individual',
+        to,
+        type: 'interactive',
+        interactive: {
+          type: 'carousel',
+          body: { text: params.bodyText.slice(0, 1024) },
+          action: {
+            cards: params.cards.slice(0, 10).map((card, index) => ({
+              card_index: index,
+              type: 'cta_url',
+              header: {
+                type: 'image',
+                image: { link: card.imageUrl },
+              },
+              body: { text: card.bodyText.slice(0, 160) },
+              action: {
+                name: 'cta_url',
+                parameters: {
+                  display_text: card.displayText.slice(0, 20),
+                  url: card.url,
+                },
+              },
+            })),
+          },
+        },
+      },
+      to,
+      retries,
+    );
+  }
+
   private async sendPayload(
     payload: Record<string, any>,
     to: string,

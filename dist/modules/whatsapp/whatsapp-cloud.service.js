@@ -119,6 +119,36 @@ let WhatsappCloudService = WhatsappCloudService_1 = class WhatsappCloudService {
             interactive,
         }, to, retries);
     }
+    async sendInteractiveCarousel(to, params, retries = 2) {
+        return this.sendPayload({
+            messaging_product: 'whatsapp',
+            recipient_type: 'individual',
+            to,
+            type: 'interactive',
+            interactive: {
+                type: 'carousel',
+                body: { text: params.bodyText.slice(0, 1024) },
+                action: {
+                    cards: params.cards.slice(0, 10).map((card, index) => ({
+                        card_index: index,
+                        type: 'cta_url',
+                        header: {
+                            type: 'image',
+                            image: { link: card.imageUrl },
+                        },
+                        body: { text: card.bodyText.slice(0, 160) },
+                        action: {
+                            name: 'cta_url',
+                            parameters: {
+                                display_text: card.displayText.slice(0, 20),
+                                url: card.url,
+                            },
+                        },
+                    })),
+                },
+            },
+        }, to, retries);
+    }
     async sendPayload(payload, to, retries = 2) {
         const cfg = (0, env_config_1.getEnvConfig)();
         if (!cfg.whatsappPhoneNumberId || !cfg.whatsappAccessToken) {

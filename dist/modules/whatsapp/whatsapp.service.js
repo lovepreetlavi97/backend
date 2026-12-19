@@ -248,24 +248,56 @@ let WhatsappService = WhatsappService_1 = class WhatsappService {
                 return;
             }
         }
-        const sendResult = products.length > 0 && !aiResult.needsHandover
-            ? await this.cloud.sendInteractiveList(phone, {
-                headerText: 'Guru Jewellers Collection',
-                bodyText: aiResult.replyText,
-                footerText: 'Tap a product below to view & buy',
-                buttonText: 'View Products',
-                sections: [
-                    {
-                        title: 'Recommended Jewellery',
-                        rows: products.map((p) => ({
-                            id: `product:${p.id}`,
-                            title: p.title,
-                            description: `₹${p.price.toLocaleString('en-IN')}${p.material ? ` • ${p.material}` : ''} • ${p.stock} in stock`,
-                        })),
-                    },
-                ],
-            })
-            : await this.cloud.sendTextMessage(phone, aiResult.replyText);
+        let sendResult;
+        if (products.length > 0 && !aiResult.needsHandover) {
+            const productsWithImages = products.filter((p) => Boolean(p.imageUrl));
+            if (productsWithImages.length >= 2) {
+                sendResult = await this.cloud.sendInteractiveCarousel(phone, {
+                    bodyText: aiResult.replyText,
+                    cards: productsWithImages.map((p) => ({
+                        imageUrl: p.imageUrl,
+                        bodyText: [
+                            `*${p.title}*`,
+                            `₹${p.price.toLocaleString('en-IN')}${p.material ? ` • ${p.material}` : ''}`,
+                            `${p.stock > 0 ? `${p.stock} in stock` : 'Made to order'}`,
+                        ].join('\n'),
+                        displayText: 'Buy Now',
+                        url: p.url,
+                    })),
+                });
+            }
+            else if (products.length === 1) {
+                const p = products[0];
+                sendResult = await this.cloud.sendInteractiveCtaUrl(phone, {
+                    imageUrl: p.imageUrl,
+                    bodyText: `${aiResult.replyText}\n\n*${p.title}*\n₹${p.price.toLocaleString('en-IN')}${p.material ? ` • ${p.material}` : ''} • ${p.stock} in stock`,
+                    footerText: 'Guru Jewellers • BIS Hallmarked',
+                    displayText: 'Buy Now',
+                    url: p.url,
+                });
+            }
+            else {
+                sendResult = await this.cloud.sendInteractiveList(phone, {
+                    headerText: 'Guru Jewellers Collection',
+                    bodyText: aiResult.replyText,
+                    footerText: 'Tap a product below to view & buy',
+                    buttonText: 'View Products',
+                    sections: [
+                        {
+                            title: 'Recommended Jewellery',
+                            rows: products.map((p) => ({
+                                id: `product:${p.id}`,
+                                title: p.title,
+                                description: `₹${p.price.toLocaleString('en-IN')}${p.material ? ` • ${p.material}` : ''} • ${p.stock} in stock`,
+                            })),
+                        },
+                    ],
+                });
+            }
+        }
+        else {
+            sendResult = await this.cloud.sendTextMessage(phone, aiResult.replyText);
+        }
         await this.prisma.whatsappMessage.create({
             data: {
                 conversationId: conversation.id,

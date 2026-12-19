@@ -68,6 +68,7 @@ const whatsapp_service_1 = require("./whatsapp.service");
             sendTextMessage: vitest_1.vi.fn().mockResolvedValue({ success: true, waMessageId: 'wamid.out.1' }),
             sendInteractiveList: vitest_1.vi.fn().mockResolvedValue({ success: true, waMessageId: 'wamid.out.1' }),
             sendInteractiveCtaUrl: vitest_1.vi.fn().mockResolvedValue({ success: true, waMessageId: 'wamid.out.2' }),
+            sendInteractiveCarousel: vitest_1.vi.fn().mockResolvedValue({ success: true, waMessageId: 'wamid.out.3' }),
         };
         catalogMock = {
             searchProducts: vitest_1.vi.fn().mockResolvedValue([
@@ -114,9 +115,8 @@ const whatsapp_service_1 = require("./whatsapp.service");
             ],
         });
         (0, vitest_1.expect)(catalogMock.searchProducts).toHaveBeenCalledWith(vitest_1.expect.objectContaining({ budgetMax: 50000, material: 'Gold', limit: 3 }));
-        (0, vitest_1.expect)(cloudMock.sendInteractiveList).toHaveBeenCalledWith('919876543210', vitest_1.expect.objectContaining({
-            buttonText: 'View Products',
-            sections: vitest_1.expect.any(Array),
+        (0, vitest_1.expect)(cloudMock.sendInteractiveCtaUrl).toHaveBeenCalledWith('919876543210', vitest_1.expect.objectContaining({
+            displayText: 'Buy Now',
         }));
         (0, vitest_1.expect)(prismaMock.whatsappMessage.create).toHaveBeenCalledTimes(2);
     });

@@ -38,5 +38,14 @@ export declare class WhatsappCloudService {
         displayText: string;
         url: string;
     }, retries?: number): Promise<WhatsAppSendResult>;
+    sendInteractiveCarousel(to: string, params: {
+        bodyText: string;
+        cards: Array<{
+            imageUrl: string;
+            bodyText: string;
+            displayText: string;
+            url: string;
+        }>;
+    }, retries?: number): Promise<WhatsAppSendResult>;
     private sendPayload;
 }
