@@ -291,8 +291,7 @@ export class WhatsappService {
     if (products.length > 0 && !aiResult.needsHandover) {
       sendResult = await this.cloud.sendTextMessage(phone, aiResult.replyText);
       for (const p of products.slice(0, 3)) {
-        await this.cloud.sendInteractiveCtaUrl(phone, {
-          imageUrl: p.imageUrl,
+        const cardPayload = {
           bodyText: [
             `*${p.title}*`,
             `Price: ₹${p.price.toLocaleString('en-IN')}`,
@@ -304,7 +303,15 @@ export class WhatsappService {
           footerText: 'Guru Jewellers • BIS Hallmarked',
           displayText: 'Buy Now',
           url: p.url,
+        };
+        const cardRes = await this.cloud.sendInteractiveCtaUrl(phone, {
+          imageUrl: p.imageUrl,
+          ...cardPayload,
         });
+        if (!cardRes.success && p.imageUrl) {
+          this.logger.warn(`Product card with image failed (${cardRes.error}); retrying without image`);
+          await this.cloud.sendInteractiveCtaUrl(phone, cardPayload);
+        }
       }
     } else {
       sendResult = await this.cloud.sendTextMessage(phone, aiResult.replyText);
