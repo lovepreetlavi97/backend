@@ -157,14 +157,36 @@ let WhatsappCloudService = WhatsappCloudService_1 = class WhatsappCloudService {
         if (!cfg.whatsappPhoneNumberId || !cfg.whatsappAccessToken)
             return null;
         try {
+            let rawBuffer = null;
             const upstream = await fetch(imageUrl);
-            if (!upstream.ok) {
-                this.logger.warn(`uploadImageMedia: fetch ${imageUrl} returned HTTP ${upstream.status}`);
+            if (upstream.ok) {
+                rawBuffer = Buffer.from(await upstream.arrayBuffer());
+            }
+            else {
+                const pathMatch = imageUrl.match(/https?:\/\/[^/]+\/(.+)$/);
+                const relKey = pathMatch ? decodeURIComponent(pathMatch[1]) : null;
+                if (relKey && process.env.AWS_S3_BUCKET) {
+                    const s3Url = `https://${process.env.AWS_S3_BUCKET}.s3.${process.env.AWS_REGION || 'ap-south-1'}.amazonaws.com/${relKey}`;
+                    const s3Res = await fetch(s3Url);
+                    if (s3Res.ok) {
+                        rawBuffer = Buffer.from(await s3Res.arrayBuffer());
+                    }
+                }
+                if (!rawBuffer && relKey) {
+                    const fs = require('fs');
+                    const path = require('path');
+                    const localPath = path.join(process.cwd(), 'uploads', relKey);
+                    if (fs.existsSync(localPath)) {
+                        rawBuffer = fs.readFileSync(localPath);
+                    }
+                }
+            }
+            if (!rawBuffer) {
+                this.logger.warn(`uploadImageMedia: could not load ${imageUrl}`);
                 return null;
             }
-            const arrayBuf = await upstream.arrayBuffer();
             const sharp = require('sharp');
-            const jpegBuffer = await sharp(Buffer.from(arrayBuf))
+            const jpegBuffer = await sharp(rawBuffer)
                 .rotate()
                 .jpeg({ quality: 92, mozjpeg: true })
                 .toBuffer();
