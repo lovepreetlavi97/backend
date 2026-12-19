@@ -265,6 +265,25 @@ let WhatsappService = WhatsappService_1 = class WhatsappService {
                         url: p.url,
                     })),
                 });
+                if (!sendResult.success) {
+                    this.logger.warn(`Carousel failed (${sendResult.error}); falling back to Interactive List`);
+                    sendResult = await this.cloud.sendInteractiveList(phone, {
+                        headerText: 'Guru Jewellers Collection',
+                        bodyText: aiResult.replyText,
+                        footerText: 'Tap a product below to view & buy',
+                        buttonText: 'View Products',
+                        sections: [
+                            {
+                                title: 'Recommended Jewellery',
+                                rows: products.map((p) => ({
+                                    id: `product:${p.id}`,
+                                    title: p.title,
+                                    description: `₹${p.price.toLocaleString('en-IN')}${p.material ? ` • ${p.material}` : ''} • ${p.stock} in stock`,
+                                })),
+                            },
+                        ],
+                    });
+                }
             }
             else if (products.length === 1) {
                 const p = products[0];
