@@ -23,7 +23,8 @@ let WhatsappCatalogService = class WhatsappCatalogService {
         const terms = (params.query || '')
             .toLowerCase()
             .split(/\s+/)
-            .filter((t) => t.length > 2 && !['for', 'the', 'and', 'with', 'under', 'above', 'gold', 'show', 'want', 'need'].includes(t));
+            .filter((t) => t.length > 2 && !['for', 'the', 'and', 'with', 'under', 'above', 'gold', 'show', 'want', 'need', 'designs', 'design', 'desings', 'send', 'hello'].includes(t))
+            .map((t) => (t.endsWith('s') && t.length > 4 ? t.slice(0, -1) : t));
         const where = {
             isPublished: true,
             isDeleted: false,
