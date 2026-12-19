@@ -200,12 +200,18 @@ export class WhatsappService {
     const extractedBudget = this.ai.extractBudgetMax(text) || conversation.budgetMax || undefined;
     const extractedMaterial = this.ai.extractMaterial(text) || conversation.preferredMaterial || undefined;
 
-    const products = await this.catalog.searchProducts({
+    let products = await this.catalog.searchProducts({
       query: text,
       budgetMax: extractedBudget,
       material: extractedMaterial,
       limit: globalConfig.maxRecommendations || 3,
     });
+    if (products.length === 0 && (extractedMaterial || extractedBudget)) {
+      products = await this.catalog.searchProducts({
+        query: text,
+        limit: globalConfig.maxRecommendations || 3,
+      });
+    }
     const articles = this.catalog.searchWebsiteArticles(text);
 
     const aiResult = await this.ai.generateReply({
