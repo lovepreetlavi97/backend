@@ -305,11 +305,9 @@ export class WhatsappService {
           displayText: 'Buy Now',
           url: p.url,
         };
-        const proxiedImageUrl = p.imageUrl
-          ? `${getEnvConfig().websiteUrl.replace(/\/+$/, '')}/api/v1/whatsapp/media-proxy?url=${encodeURIComponent(p.imageUrl)}`
-          : undefined;
+        const imageId = p.imageUrl ? await this.cloud.uploadImageMedia(p.imageUrl) : null;
         const cardRes = await this.cloud.sendInteractiveCtaUrl(phone, {
-          imageUrl: proxiedImageUrl,
+          ...(imageId ? { imageId } : { imageUrl: p.imageUrl }),
           ...cardPayload,
         });
         if (!cardRes.success && p.imageUrl) {

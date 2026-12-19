@@ -105,7 +105,10 @@ let WhatsappCloudService = WhatsappCloudService_1 = class WhatsappCloudService {
                 },
             },
         };
-        if (params.imageUrl) {
+        if (params.imageId) {
+            interactive.header = { type: 'image', image: { id: params.imageId } };
+        }
+        else if (params.imageUrl) {
             interactive.header = { type: 'image', image: { link: params.imageUrl } };
         }
         if (params.footerText) {
@@ -148,6 +151,41 @@ let WhatsappCloudService = WhatsappCloudService_1 = class WhatsappCloudService {
                 },
             },
         }, to, retries);
+    }
+    async uploadImageMedia(imageUrl) {
+        const cfg = (0, env_config_1.getEnvConfig)();
+        if (!cfg.whatsappPhoneNumberId || !cfg.whatsappAccessToken)
+            return null;
+        try {
+            const upstream = await fetch(imageUrl);
+            if (!upstream.ok)
+                return null;
+            const arrayBuf = await upstream.arrayBuffer();
+            const sharp = require('sharp');
+            const jpegBuffer = await sharp(Buffer.from(arrayBuf))
+                .rotate()
+                .jpeg({ quality: 92, mozjpeg: true })
+                .toBuffer();
+            const form = new FormData();
+            form.append('messaging_product', 'whatsapp');
+            form.append('type', 'image/jpeg');
+            form.append('file', new Blob([new Uint8Array(jpegBuffer)], { type: 'image/jpeg' }), 'product.jpg');
+            const url = `https://graph.facebook.com/${cfg.whatsappApiVersion}/${cfg.whatsappPhoneNumberId}/media`;
+            const res = await fetch(url, {
+                method: 'POST',
+                headers: { Authorization: `Bearer ${cfg.whatsappAccessToken}` },
+                body: form,
+            });
+            const data = await res.json().catch(() => ({}));
+            if (res.ok && data?.id) {
+                return data.id;
+            }
+            this.logger.warn(`WhatsApp media upload failed: ${data?.error?.message || `HTTP ${res.status}`}`);
+        }
+        catch (err) {
+            this.logger.warn(`WhatsApp media upload error: ${err?.message}`);
+        }
+        return null;
     }
     async sendPayload(payload, to, retries = 2) {
         const cfg = (0, env_config_1.getEnvConfig)();

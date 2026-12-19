@@ -33,6 +33,7 @@ export declare class WhatsappCloudService {
     }, retries?: number): Promise<WhatsAppSendResult>;
     sendInteractiveCtaUrl(to: string, params: {
         imageUrl?: string;
+        imageId?: string;
         bodyText: string;
         footerText?: string;
         displayText: string;
@@ -47,5 +48,6 @@ export declare class WhatsappCloudService {
             url: string;
         }>;
     }, retries?: number): Promise<WhatsAppSendResult>;
+    uploadImageMedia(imageUrl: string): Promise<string | null>;
     private sendPayload;
 }
