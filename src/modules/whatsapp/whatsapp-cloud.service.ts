@@ -245,7 +245,8 @@ export class WhatsappCloudService {
       const sharp = require('sharp');
       const jpegBuffer: Buffer = await sharp(rawBuffer)
         .rotate()
-        .jpeg({ quality: 92, mozjpeg: true })
+        .resize(800, 600, { fit: 'cover', position: 'center' })
+        .jpeg({ quality: 90, mozjpeg: true })
         .toBuffer();
 
       const form = new FormData();
