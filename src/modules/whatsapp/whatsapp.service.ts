@@ -293,7 +293,7 @@ export class WhatsappService {
       for (const p of products.slice(0, 3)) {
         const cardPayload = {
           bodyText: [
-            `*${p.title}*`,
+            `*${p.title.trim()}*`,
             `Price: ₹${p.price.toLocaleString('en-IN')}`,
             p.material ? `Material: ${p.material}` : null,
             `Stock: ${p.stock > 0 ? `${p.stock} in stock` : 'Made to order'}`,

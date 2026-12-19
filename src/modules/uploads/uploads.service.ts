@@ -195,14 +195,18 @@ export class UploadsService {
   ): Promise<{ url: string; key: string }> {
     let finalBuffer = buffer;
     let finalMimeType = mimeType;
-    let fileExtension = 'webp';
+    let fileExtension = 'jpg';
 
-    if (mimeType.startsWith('image/') && !mimeType.includes('gif')) {
+    if (
+      (mimeType.startsWith('image/') || /\.(heic|heif|avif|webp|png|jpe?g)$/i.test(originalName)) &&
+      !mimeType.includes('gif')
+    ) {
       finalBuffer = await sharp(buffer)
-        .resize({ width: 1920, withoutEnlargement: true })
-        .webp({ quality: 85 })
+        .rotate() // Preserve iPhone/mobile EXIF orientation
+        .jpeg({ quality: 95, mozjpeg: true })
         .toBuffer();
-      finalMimeType = 'image/webp';
+      finalMimeType = 'image/jpeg';
+      fileExtension = 'jpg';
     } else if (mimeType.includes('gif')) {
       fileExtension = 'gif';
     } else {

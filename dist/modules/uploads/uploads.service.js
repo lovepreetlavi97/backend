@@ -131,13 +131,15 @@ let UploadsService = class UploadsService {
     async uploadAndCompressImage(buffer, originalName, mimeType, folder = 'products') {
         let finalBuffer = buffer;
         let finalMimeType = mimeType;
-        let fileExtension = 'webp';
-        if (mimeType.startsWith('image/') && !mimeType.includes('gif')) {
+        let fileExtension = 'jpg';
+        if ((mimeType.startsWith('image/') || /\.(heic|heif|avif|webp|png|jpe?g)$/i.test(originalName)) &&
+            !mimeType.includes('gif')) {
             finalBuffer = await sharp(buffer)
-                .resize({ width: 1920, withoutEnlargement: true })
-                .webp({ quality: 85 })
+                .rotate()
+                .jpeg({ quality: 95, mozjpeg: true })
                 .toBuffer();
-            finalMimeType = 'image/webp';
+            finalMimeType = 'image/jpeg';
+            fileExtension = 'jpg';
         }
         else if (mimeType.includes('gif')) {
             fileExtension = 'gif';
