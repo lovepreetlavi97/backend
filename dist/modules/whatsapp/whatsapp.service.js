@@ -12,6 +12,7 @@ var WhatsappService_1;
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.WhatsappService = void 0;
 const common_1 = require("@nestjs/common");
+const env_config_1 = require("../../config/env.config");
 const prisma_service_1 = require("../prisma/prisma.service");
 const whatsapp_cloud_service_1 = require("./whatsapp-cloud.service");
 const whatsapp_catalog_service_1 = require("./whatsapp-catalog.service");
@@ -271,8 +272,11 @@ let WhatsappService = WhatsappService_1 = class WhatsappService {
                     displayText: 'Buy Now',
                     url: p.url,
                 };
+                const proxiedImageUrl = p.imageUrl
+                    ? `${(0, env_config_1.getEnvConfig)().websiteUrl.replace(/\/+$/, '')}/api/v1/whatsapp/media-proxy?url=${encodeURIComponent(p.imageUrl)}`
+                    : undefined;
                 const cardRes = await this.cloud.sendInteractiveCtaUrl(phone, {
-                    imageUrl: p.imageUrl,
+                    imageUrl: proxiedImageUrl,
                     ...cardPayload,
                 });
                 if (!cardRes.success && p.imageUrl) {

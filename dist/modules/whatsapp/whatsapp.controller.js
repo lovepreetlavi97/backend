@@ -14,6 +14,7 @@ var __param = (this && this.__param) || function (paramIndex, decorator) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.WhatsappController = void 0;
 const common_1 = require("@nestjs/common");
+const sharp = require("sharp");
 const jwt_auth_guard_1 = require("../../common/guards/jwt-auth.guard");
 const roles_guard_1 = require("../../common/guards/roles.guard");
 const client_1 = require("@prisma/client");
@@ -24,6 +25,28 @@ let WhatsappController = class WhatsappController {
     constructor(whatsappService, cloudService) {
         this.whatsappService = whatsappService;
         this.cloudService = cloudService;
+    }
+    async mediaProxy(imageUrl, res) {
+        if (!imageUrl || !/^https?:\/\//i.test(imageUrl)) {
+            return res.status(400).send('Invalid url');
+        }
+        try {
+            const upstream = await fetch(imageUrl);
+            if (!upstream.ok) {
+                return res.status(upstream.status).send('Upstream error');
+            }
+            const arrayBuf = await upstream.arrayBuffer();
+            const jpegBuffer = await sharp(Buffer.from(arrayBuf))
+                .rotate()
+                .jpeg({ quality: 92, mozjpeg: true })
+                .toBuffer();
+            res.setHeader('Content-Type', 'image/jpeg');
+            res.setHeader('Cache-Control', 'public, max-age=86400');
+            return res.send(jpegBuffer);
+        }
+        catch {
+            return res.status(500).send('Failed to process image');
+        }
     }
     verifyWebhook(mode, token, challenge) {
         const verified = this.cloudService.verifyWebhookChallenge(mode, token, challenge);
@@ -62,6 +85,14 @@ let WhatsappController = class WhatsappController {
     }
 };
 exports.WhatsappController = WhatsappController;
+__decorate([
+    (0, common_1.Get)('media-proxy'),
+    __param(0, (0, common_1.Query)('url')),
+    __param(1, (0, common_1.Res)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, Object]),
+    __metadata("design:returntype", Promise)
+], WhatsappController.prototype, "mediaProxy", null);
 __decorate([
     (0, common_1.Get)('webhook'),
     __param(0, (0, common_1.Query)('hub.mode')),

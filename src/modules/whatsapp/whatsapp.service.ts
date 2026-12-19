@@ -1,4 +1,5 @@
 import { Injectable, Logger, NotFoundException } from '@nestjs/common';
+import { getEnvConfig } from '../../config/env.config';
 import { PrismaService } from '../prisma/prisma.service';
 import { WhatsappCloudService } from './whatsapp-cloud.service';
 import { WhatsappCatalogService } from './whatsapp-catalog.service';
@@ -304,8 +305,11 @@ export class WhatsappService {
           displayText: 'Buy Now',
           url: p.url,
         };
+        const proxiedImageUrl = p.imageUrl
+          ? `${getEnvConfig().websiteUrl.replace(/\/+$/, '')}/api/v1/whatsapp/media-proxy?url=${encodeURIComponent(p.imageUrl)}`
+          : undefined;
         const cardRes = await this.cloud.sendInteractiveCtaUrl(phone, {
-          imageUrl: p.imageUrl,
+          imageUrl: proxiedImageUrl,
           ...cardPayload,
         });
         if (!cardRes.success && p.imageUrl) {

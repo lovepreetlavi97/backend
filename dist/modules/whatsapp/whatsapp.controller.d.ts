@@ -1,11 +1,12 @@
 import { RawBodyRequest } from '@nestjs/common';
-import { Request } from 'express';
+import { Request, Response } from 'express';
 import { WhatsappCloudService } from './whatsapp-cloud.service';
 import { WhatsappService } from './whatsapp.service';
 export declare class WhatsappController {
     private readonly whatsappService;
     private readonly cloudService;
     constructor(whatsappService: WhatsappService, cloudService: WhatsappCloudService);
+    mediaProxy(imageUrl: string, res: Response): Promise<Response<any, Record<string, any>>>;
     verifyWebhook(mode?: string, token?: string, challenge?: string): string;
     receiveWebhook(req: RawBodyRequest<Request>, signature: string | undefined, body: any): Promise<{
         received: boolean;

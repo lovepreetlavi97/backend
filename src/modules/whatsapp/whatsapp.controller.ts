@@ -10,9 +10,11 @@ import {
   Query,
   RawBodyRequest,
   Req,
+  Res,
   UseGuards,
 } from '@nestjs/common';
-import { Request } from 'express';
+import { Request, Response } from 'express';
+import * as sharp from 'sharp';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { RolesGuard } from '../../common/guards/roles.guard';
 import { Role } from '@prisma/client';
@@ -26,6 +28,30 @@ export class WhatsappController {
     private readonly whatsappService: WhatsappService,
     private readonly cloudService: WhatsappCloudService,
   ) {}
+
+  @Get('media-proxy')
+  async mediaProxy(@Query('url') imageUrl: string, @Res() res: Response) {
+    if (!imageUrl || !/^https?:\/\//i.test(imageUrl)) {
+      return res.status(400).send('Invalid url');
+    }
+    try {
+      const upstream = await fetch(imageUrl);
+      if (!upstream.ok) {
+        return res.status(upstream.status).send('Upstream error');
+      }
+      const arrayBuf = await upstream.arrayBuffer();
+      const jpegBuffer = await sharp(Buffer.from(arrayBuf))
+        .rotate()
+        .jpeg({ quality: 92, mozjpeg: true })
+        .toBuffer();
+
+      res.setHeader('Content-Type', 'image/jpeg');
+      res.setHeader('Cache-Control', 'public, max-age=86400');
+      return res.send(jpegBuffer);
+    } catch {
+      return res.status(500).send('Failed to process image');
+    }
+  }
 
   @Get('webhook')
   verifyWebhook(
