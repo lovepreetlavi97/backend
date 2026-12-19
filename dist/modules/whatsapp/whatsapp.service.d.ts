@@ -12,13 +12,13 @@ export declare class WhatsappService {
     getOrCreateConfig(): Promise<{
         id: string;
         key: string;
+        createdAt: Date;
+        updatedAt: Date;
         aiEnabled: boolean;
         systemPrompt: string | null;
         welcomeMessage: string | null;
         handoverMessage: string | null;
         maxRecommendations: number;
-        updatedAt: Date;
-        createdAt: Date;
     }>;
     updateConfig(data: {
         aiEnabled?: boolean;
@@ -29,13 +29,13 @@ export declare class WhatsappService {
     }): Promise<{
         id: string;
         key: string;
+        createdAt: Date;
+        updatedAt: Date;
         aiEnabled: boolean;
         systemPrompt: string | null;
         welcomeMessage: string | null;
         handoverMessage: string | null;
         maxRecommendations: number;
-        updatedAt: Date;
-        createdAt: Date;
     }>;
     handleWebhookPayload(body: any): Promise<{
         received: boolean;
@@ -43,32 +43,34 @@ export declare class WhatsappService {
     private handleStatusUpdate;
     handleIncomingMessage(msg: any, customerName?: string): Promise<void>;
     listConversations(): Promise<({
-        messages: {
-            id: string;
-            updatedAt: Date;
-            createdAt: Date;
-            metadata: import("@prisma/client/runtime/library").JsonValue | null;
-            conversationId: string;
-            waMessageId: string | null;
-            direction: string;
-            senderType: string;
-            text: string;
-            status: string;
-            errorMessage: string | null;
-            recommendedProductIds: string[];
-            recommendedArticleUrls: string[];
-        }[];
         _count: {
             messages: number;
         };
+        messages: {
+            id: string;
+            createdAt: Date;
+            updatedAt: Date;
+            status: string;
+            metadata: import("@prisma/client/runtime/library").JsonValue | null;
+            direction: string;
+            text: string;
+            waMessageId: string | null;
+            senderType: string;
+            errorMessage: string | null;
+            recommendedProductIds: string[];
+            recommendedArticleUrls: string[];
+            conversationId: string;
+        }[];
     } & {
         id: string;
-        aiEnabled: boolean;
-        updatedAt: Date;
-        createdAt: Date;
         phone: string;
-        customerName: string | null;
+        createdAt: Date;
+        updatedAt: Date;
         userId: string | null;
+        metadata: import("@prisma/client/runtime/library").JsonValue | null;
+        handoverReason: string | null;
+        aiEnabled: boolean;
+        customerName: string | null;
         preferredLanguage: string;
         budgetMin: number | null;
         budgetMax: number | null;
@@ -77,35 +79,35 @@ export declare class WhatsappService {
         interestedSlugs: string[];
         unansweredQueries: string[];
         handoverToHuman: boolean;
-        handoverReason: string | null;
         optedOut: boolean;
         lastMessageAt: Date;
-        metadata: import("@prisma/client/runtime/library").JsonValue | null;
     })[]>;
     getConversationDetail(id: string): Promise<{
         messages: {
             id: string;
-            updatedAt: Date;
             createdAt: Date;
-            metadata: import("@prisma/client/runtime/library").JsonValue | null;
-            conversationId: string;
-            waMessageId: string | null;
-            direction: string;
-            senderType: string;
-            text: string;
+            updatedAt: Date;
             status: string;
+            metadata: import("@prisma/client/runtime/library").JsonValue | null;
+            direction: string;
+            text: string;
+            waMessageId: string | null;
+            senderType: string;
             errorMessage: string | null;
             recommendedProductIds: string[];
             recommendedArticleUrls: string[];
+            conversationId: string;
         }[];
     } & {
         id: string;
-        aiEnabled: boolean;
-        updatedAt: Date;
-        createdAt: Date;
         phone: string;
-        customerName: string | null;
+        createdAt: Date;
+        updatedAt: Date;
         userId: string | null;
+        metadata: import("@prisma/client/runtime/library").JsonValue | null;
+        handoverReason: string | null;
+        aiEnabled: boolean;
+        customerName: string | null;
         preferredLanguage: string;
         budgetMin: number | null;
         budgetMax: number | null;
@@ -114,25 +116,23 @@ export declare class WhatsappService {
         interestedSlugs: string[];
         unansweredQueries: string[];
         handoverToHuman: boolean;
-        handoverReason: string | null;
         optedOut: boolean;
         lastMessageAt: Date;
-        metadata: import("@prisma/client/runtime/library").JsonValue | null;
     }>;
     sendManualReply(conversationId: string, text: string): Promise<{
         id: string;
-        updatedAt: Date;
         createdAt: Date;
-        metadata: import("@prisma/client/runtime/library").JsonValue | null;
-        conversationId: string;
-        waMessageId: string | null;
-        direction: string;
-        senderType: string;
-        text: string;
+        updatedAt: Date;
         status: string;
+        metadata: import("@prisma/client/runtime/library").JsonValue | null;
+        direction: string;
+        text: string;
+        waMessageId: string | null;
+        senderType: string;
         errorMessage: string | null;
         recommendedProductIds: string[];
         recommendedArticleUrls: string[];
+        conversationId: string;
     }>;
     updateConversationControls(conversationId: string, data: {
         aiEnabled?: boolean;
@@ -140,12 +140,14 @@ export declare class WhatsappService {
         handoverReason?: string;
     }): Promise<{
         id: string;
-        aiEnabled: boolean;
-        updatedAt: Date;
-        createdAt: Date;
         phone: string;
-        customerName: string | null;
+        createdAt: Date;
+        updatedAt: Date;
         userId: string | null;
+        metadata: import("@prisma/client/runtime/library").JsonValue | null;
+        handoverReason: string | null;
+        aiEnabled: boolean;
+        customerName: string | null;
         preferredLanguage: string;
         budgetMin: number | null;
         budgetMax: number | null;
@@ -154,9 +156,7 @@ export declare class WhatsappService {
         interestedSlugs: string[];
         unansweredQueries: string[];
         handoverToHuman: boolean;
-        handoverReason: string | null;
         optedOut: boolean;
         lastMessageAt: Date;
-        metadata: import("@prisma/client/runtime/library").JsonValue | null;
     }>;
 }

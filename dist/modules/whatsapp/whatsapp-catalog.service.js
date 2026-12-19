@@ -54,7 +54,8 @@ let WhatsappCatalogService = class WhatsappCatalogService {
             orderBy: [{ isFeatured: 'desc' }, { createdAt: 'desc' }],
             include: {
                 category: { select: { name: true } },
-                metal: { select: { name: true } },
+                metal: { select: { name: true, ratePerGram: true } },
+                priceRule: true,
             },
         });
         return products.map((p) => this.mapProduct(p, cfg.websiteUrl));
@@ -65,23 +66,55 @@ let WhatsappCatalogService = class WhatsappCatalogService {
             where: { id, isPublished: true, isDeleted: false },
             include: {
                 category: { select: { name: true } },
-                metal: { select: { name: true } },
+                metal: { select: { name: true, ratePerGram: true } },
+                priceRule: true,
             },
         });
         return p ? this.mapProduct(p, cfg.websiteUrl) : null;
     }
     mapProduct(p, websiteUrl) {
         const firstImage = Array.isArray(p.images) && p.images.length > 0 ? p.images[0] : undefined;
+        let price = Number(p.discountedPrice || p.actualPrice || 0);
+        let mrp = Number(p.actualPrice || p.discountedPrice || 0);
+        if (!p.isPriceFixed || price <= 0) {
+            const rate = Number(p.metal?.ratePerGram || 0);
+            const weight = Number(p.netGoldWeight || p.weightGrams || 0);
+            if (rate > 0 && weight > 0) {
+                const baseMetal = weight * rate;
+                const makingPerGram = Number(p.priceRule?.makingChargePerGram || 0);
+                const makingPercent = Number(p.priceRule?.makingChargePercent || 0);
+                const wastagePct = Number(p.wastagePercent || 0);
+                const making = makingPerGram * weight + (baseMetal * makingPercent) / 100;
+                const wastage = (baseMetal * wastagePct) / 100;
+                const subtotal = baseMetal + making + wastage;
+                const gst = p.isGstApplicable !== false ? subtotal * (Number(p.gstPercentage || 3) / 100) : 0;
+                price = Math.round(subtotal + gst);
+                mrp = price;
+            }
+        }
+        const rawImage = typeof firstImage === 'string' ? firstImage : firstImage?.url;
+        let imageUrl;
+        if (rawImage && typeof rawImage === 'string') {
+            const trimmed = rawImage.trim();
+            if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
+                imageUrl = encodeURI(trimmed);
+            }
+            else if (trimmed.length > 0) {
+                const base = websiteUrl.replace(/\/+$/, '');
+                const path = trimmed.startsWith('/') ? trimmed : `/${trimmed}`;
+                imageUrl = encodeURI(`${base}${path}`);
+            }
+        }
         return {
             id: p.id,
             title: p.title,
             slug: p.slug,
-            price: Number(p.discountedPrice || p.actualPrice || 0),
-            mrp: Number(p.actualPrice || p.discountedPrice || 0),
+            price,
+            mrp,
             stock: Number(p.stockQuantity || 0),
             material: p.metal?.name,
             category: p.category?.name,
-            imageUrl: typeof firstImage === 'string' ? firstImage : firstImage?.url,
+            imageUrl,
             url: `${websiteUrl}/product/${p.slug}`,
         };
     }

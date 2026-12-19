@@ -22,13 +22,13 @@ export declare class WhatsappController {
     getConfig(): Promise<{
         id: string;
         key: string;
+        createdAt: Date;
+        updatedAt: Date;
         aiEnabled: boolean;
         systemPrompt: string | null;
         welcomeMessage: string | null;
         handoverMessage: string | null;
         maxRecommendations: number;
-        updatedAt: Date;
-        createdAt: Date;
     }>;
     updateConfig(body: {
         aiEnabled?: boolean;
@@ -39,41 +39,43 @@ export declare class WhatsappController {
     }): Promise<{
         id: string;
         key: string;
+        createdAt: Date;
+        updatedAt: Date;
         aiEnabled: boolean;
         systemPrompt: string | null;
         welcomeMessage: string | null;
         handoverMessage: string | null;
         maxRecommendations: number;
-        updatedAt: Date;
-        createdAt: Date;
     }>;
     listConversations(): Promise<({
-        messages: {
-            id: string;
-            updatedAt: Date;
-            createdAt: Date;
-            metadata: import("@prisma/client/runtime/library").JsonValue | null;
-            conversationId: string;
-            waMessageId: string | null;
-            direction: string;
-            senderType: string;
-            text: string;
-            status: string;
-            errorMessage: string | null;
-            recommendedProductIds: string[];
-            recommendedArticleUrls: string[];
-        }[];
         _count: {
             messages: number;
         };
+        messages: {
+            id: string;
+            createdAt: Date;
+            updatedAt: Date;
+            status: string;
+            metadata: import("@prisma/client/runtime/library").JsonValue | null;
+            direction: string;
+            text: string;
+            waMessageId: string | null;
+            senderType: string;
+            errorMessage: string | null;
+            recommendedProductIds: string[];
+            recommendedArticleUrls: string[];
+            conversationId: string;
+        }[];
     } & {
         id: string;
-        aiEnabled: boolean;
-        updatedAt: Date;
-        createdAt: Date;
         phone: string;
-        customerName: string | null;
+        createdAt: Date;
+        updatedAt: Date;
         userId: string | null;
+        metadata: import("@prisma/client/runtime/library").JsonValue | null;
+        handoverReason: string | null;
+        aiEnabled: boolean;
+        customerName: string | null;
         preferredLanguage: string;
         budgetMin: number | null;
         budgetMax: number | null;
@@ -82,35 +84,35 @@ export declare class WhatsappController {
         interestedSlugs: string[];
         unansweredQueries: string[];
         handoverToHuman: boolean;
-        handoverReason: string | null;
         optedOut: boolean;
         lastMessageAt: Date;
-        metadata: import("@prisma/client/runtime/library").JsonValue | null;
     })[]>;
     getConversation(id: string): Promise<{
         messages: {
             id: string;
-            updatedAt: Date;
             createdAt: Date;
-            metadata: import("@prisma/client/runtime/library").JsonValue | null;
-            conversationId: string;
-            waMessageId: string | null;
-            direction: string;
-            senderType: string;
-            text: string;
+            updatedAt: Date;
             status: string;
+            metadata: import("@prisma/client/runtime/library").JsonValue | null;
+            direction: string;
+            text: string;
+            waMessageId: string | null;
+            senderType: string;
             errorMessage: string | null;
             recommendedProductIds: string[];
             recommendedArticleUrls: string[];
+            conversationId: string;
         }[];
     } & {
         id: string;
-        aiEnabled: boolean;
-        updatedAt: Date;
-        createdAt: Date;
         phone: string;
-        customerName: string | null;
+        createdAt: Date;
+        updatedAt: Date;
         userId: string | null;
+        metadata: import("@prisma/client/runtime/library").JsonValue | null;
+        handoverReason: string | null;
+        aiEnabled: boolean;
+        customerName: string | null;
         preferredLanguage: string;
         budgetMin: number | null;
         budgetMax: number | null;
@@ -119,27 +121,25 @@ export declare class WhatsappController {
         interestedSlugs: string[];
         unansweredQueries: string[];
         handoverToHuman: boolean;
-        handoverReason: string | null;
         optedOut: boolean;
         lastMessageAt: Date;
-        metadata: import("@prisma/client/runtime/library").JsonValue | null;
     }>;
     sendReply(id: string, body: {
         text: string;
     }): Promise<{
         id: string;
-        updatedAt: Date;
         createdAt: Date;
-        metadata: import("@prisma/client/runtime/library").JsonValue | null;
-        conversationId: string;
-        waMessageId: string | null;
-        direction: string;
-        senderType: string;
-        text: string;
+        updatedAt: Date;
         status: string;
+        metadata: import("@prisma/client/runtime/library").JsonValue | null;
+        direction: string;
+        text: string;
+        waMessageId: string | null;
+        senderType: string;
         errorMessage: string | null;
         recommendedProductIds: string[];
         recommendedArticleUrls: string[];
+        conversationId: string;
     }>;
     updateConversation(id: string, body: {
         aiEnabled?: boolean;
@@ -147,12 +147,14 @@ export declare class WhatsappController {
         handoverReason?: string;
     }): Promise<{
         id: string;
-        aiEnabled: boolean;
-        updatedAt: Date;
-        createdAt: Date;
         phone: string;
-        customerName: string | null;
+        createdAt: Date;
+        updatedAt: Date;
         userId: string | null;
+        metadata: import("@prisma/client/runtime/library").JsonValue | null;
+        handoverReason: string | null;
+        aiEnabled: boolean;
+        customerName: string | null;
         preferredLanguage: string;
         budgetMin: number | null;
         budgetMax: number | null;
@@ -161,9 +163,7 @@ export declare class WhatsappController {
         interestedSlugs: string[];
         unansweredQueries: string[];
         handoverToHuman: boolean;
-        handoverReason: string | null;
         optedOut: boolean;
         lastMessageAt: Date;
-        metadata: import("@prisma/client/runtime/library").JsonValue | null;
     }>;
 }
