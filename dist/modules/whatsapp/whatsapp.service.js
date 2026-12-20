@@ -178,13 +178,16 @@ let WhatsappService = WhatsappService_1 = class WhatsappService {
         });
         const extractedBudget = this.ai.extractBudgetMax(text) || conversation.budgetMax || undefined;
         const extractedMaterial = this.ai.extractMaterial(text) || conversation.preferredMaterial || undefined;
-        let products = await this.catalog.searchProducts({
-            query: text,
-            budgetMax: extractedBudget,
-            material: extractedMaterial,
-            limit: globalConfig.maxRecommendations || 3,
-        });
-        if (products.length === 0 && (extractedMaterial || extractedBudget)) {
+        const isPureGreeting = /^(hi|hello|hey|hii+|namaste|sat\s*sri\s*akal|good\s*(morning|afternoon|evening))[\s!.,?]*$/i.test(text.trim());
+        let products = isPureGreeting
+            ? []
+            : await this.catalog.searchProducts({
+                query: text,
+                budgetMax: extractedBudget,
+                material: extractedMaterial,
+                limit: globalConfig.maxRecommendations || 3,
+            });
+        if (!isPureGreeting && products.length === 0 && (extractedMaterial || extractedBudget)) {
             products = await this.catalog.searchProducts({
                 query: text,
                 limit: globalConfig.maxRecommendations || 3,
